@@ -90,6 +90,19 @@ try {
         return Number.isInteger(n) && n>0 && n<=50_000_000 ? n : REPORTE_N;
     };
 
+app.post("/reportes", (req: Request, res: Response) => {
+    const n = leerN(req);
+    const solicitud = { tipo: "ReporteSolicitado", id: randomUUID(), n, solicitadoEn: new Date().toISOString() };
+    const publicado = publicar("reporte.solicitado", solicitud);
+    if (!publicado) {
+        console.error("reporte no publicado: " + solicitud.id);
+        res.status(503).json({ error: "MENSAJERIA_NO_DISPONIBLE" });
+        return;
+    }
+    console.log("reporte solicitado: " + solicitud.id + " n: " + n);
+    res.status(202).json({ ...solicitud, estado: "en cola" });
+});
+
 app.get("/reporte/bloqueante",(req: Request, res: Response )=>{
     const n= leerN(req);
     const inicio= performance.now();
